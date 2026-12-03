@@ -30,41 +30,13 @@
       <unit id="org.eclipse.jetty.ee10.websocket.jakarta.server" version="0.0.0"/>
       <unit id="org.eclipse.jetty.ee10.websocket.server" version="0.0.0"/>
       <unit id="org.eclipse.jetty.websocket.api" version="0.0.0"/>
-      <repository location="https://download.eclipse.org/tools/orbit/simrel/maven-jetty/release/12.1.4"/>
+      <repository location="https://download.eclipse.org/tools/orbit/simrel/maven-jetty/release/12.1.15"/>
     </location>
-    <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="false" missingManifest="generate" type="Maven" label="log4j">
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-slf4j2-impl</artifactId>
-          <version>2.23.1</version>
-          <type>jar</type>
-        </dependency>
-        <dependency>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-core</artifactId>
-          <version>2.23.1</version>
-          <type>jar</type>
-        </dependency>
-        <dependency>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-api</artifactId>
-          <version>2.23.1</version>
-          <type>jar</type>
-        </dependency>
-        <dependency>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-1.2-api</artifactId>
-          <version>2.23.1</version>
-          <type>jar</type>
-        </dependency>
-        <dependency>
-          <groupId>org.apache.logging.log4j</groupId>
-          <artifactId>log4j-to-slf4j</artifactId>
-          <version>2.23.1</version>
-          <type>jar</type>
-        </dependency>
-      </dependencies>
+    <location includeMode="planner" includeAllPlatforms="false" includeSource="true" includeConfigurePhase="false" type="InstallableUnit">
+      <unit id="org.apache.logging.log4j.api" version="2.26.1"/>
+      <unit id="org.apache.logging.log4j.core" version="2.26.1"/>
+      <unit id="org.apache.logging.log4j.slf4j2.impl" version="2.26.1"/>
+      <repository location="https://download.eclipse.org/tools/orbit/simrel/maven-osgi/release/4.41.0"/>
     </location>
   </locations>
 </target>

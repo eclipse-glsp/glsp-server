@@ -64,7 +64,7 @@
 
 		<!-- Dependency Versions: Version of dependencies provided by the target 
 			platform in ,2. We try to match the p2-version if possible. -->
-		<apache.logging.log4j.version>[2.19.0,2.24.2]</apache.logging.log4j.version>
+		<apache.logging.log4j.version>[2.19.0,2.26.1]</apache.logging.log4j.version>
 		<commons.cli.version>[1.4,)</commons.cli.version>
 		<elk.version>0.11.0</elk.version>
 		<emf.common.version>[2.29.0,)</emf.common.version>
@@ -123,7 +123,7 @@
 
 			<properties>
 				<!-- Maven Plugin Versions: General maven plugin versions -->
-				<p2.target>r2025-12</p2.target>
+				<p2.target>r2026-09</p2.target>
 			</properties>
 
 			<modules>

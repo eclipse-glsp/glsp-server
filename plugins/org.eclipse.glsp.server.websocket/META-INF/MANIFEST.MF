@@ -25,11 +25,11 @@ Require-Bundle: com.google.gson;bundle-version="2.10.1",
  org.eclipse.jetty.websocket.core.server;bundle-version="12.1.4",
  org.eclipse.jetty.ee10.websocket.servlet;bundle-version="12.1.4",
  org.eclipse.jetty.websocket.core.common;bundle-version="12.1.4",
- org.eclipse.jetty.security;bundle-version="12.1.4"
+ org.eclipse.jetty.security;bundle-version="12.1.4",
+ org.apache.logging.log4j.slf4j2.impl;bundle-version="2.19.0"
 Export-Package: org.eclipse.glsp.server.websocket
 Import-Package: jakarta.servlet;version="[6.0.0,7.0.0)",
  jakarta.websocket;version="[2.0.0,3.0.0)",
  jakarta.websocket.server;version="[2.0.0,3.0.0)",
  org.apache.logging.log4j;version="2.17.1",
- org.apache.logging.log4j.core.config;version="2.17.1",
- org.apache.logging.slf4j;version="2.17.1"
+ org.apache.logging.log4j.core.config;version="2.17.1"

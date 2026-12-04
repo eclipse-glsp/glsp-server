@@ -42,12 +42,6 @@
    <bundle id="org.apache.logging.log4j.slf4j2.impl">
       <category name="org.eclipse.glsp.dependencies"/>
    </bundle>
-   <bundle id="org.apache.logging.log4j.1.2.api">
-      <category name="org.eclipse.glsp.dependencies"/>
-   </bundle>
-   <bundle id="org.apache.logging.log4j.to.slf4j">
-      <category name="org.eclipse.glsp.dependencies"/>
-   </bundle>
    <category-def name="org.eclipse.glsp" label="Eclipse GLSP"/>
    <category-def name="org.eclipse.glsp.examples" label="GLSP Examples">
       <description>
@@ -55,7 +49,7 @@
       </description>
    </category-def>
    <category-def name="org.eclipse.glsp.dependencies" label="External Dependencies"/>
-   <repository-reference location="https://download.eclipse.org/tools/orbit/simrel/maven-jetty/release/12.1.4" name="Orbit- Jetty 12.1.4" enabled="true" />
+   <repository-reference location="https://download.eclipse.org/tools/orbit/simrel/maven-jetty/release/12.1.15" name="Orbit- Jetty 12.1.15" enabled="true" />
    <repository-reference location="https://download.eclipse.org/elk/updates/releases/0.11.0/" name="ELK 0.11.0" enabled="true" />
-   <repository-reference location="https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/2025-12" name="Orbit- Aggreation 25-12" enabled="true" />
+   <repository-reference location="https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/2026-09" name="Orbit- Aggreation 26-09" enabled="true" />
 </site>

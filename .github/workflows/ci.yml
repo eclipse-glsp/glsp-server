@@ -41,8 +41,9 @@ jobs:
       # a single 'verify' with both profiles covers compile, checkstyle, tests and the fatjar.
       # checkstyle runs at 'validate', so letting it fail the build here would skip the tests
       # entirely - the report step below turns the collected violations into the failure instead.
+      # m2-release (unsigned) builds the javadoc jars that Central requires, which deploy would otherwise hit first.
       - name: Build
-        run: mvn clean verify -Pm2 -Pfatjar -B -Dcheckstyle.failOnViolation=false
+        run: mvn clean verify -Pm2 -Pm2-release -Pfatjar -B -Dgpg.skip -Dcheckstyle.failOnViolation=false
       - name: Report test results
         if: always()
         run: .github/scripts/test-summary.py

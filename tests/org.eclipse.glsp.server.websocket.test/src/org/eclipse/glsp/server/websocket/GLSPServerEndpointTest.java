@@ -72,7 +72,7 @@ import jakarta.websocket.server.ServerEndpointConfig;
  * the tests cover the origin check at the handshake and the connection token check when the session opens.
  */
 @SuppressWarnings({ "checkstyle:IllegalThrows", "checkstyle:VisibilityModifier" })
-class GLSPServerEndpointTest {
+public class GLSPServerEndpointTest {
    private static final long TIMEOUT_SECONDS = 5;
    private static final String TOKEN = "f3b1c2d4-connection-token";
    private static final String CLIENT_APPLICATION_ID = "client-app";

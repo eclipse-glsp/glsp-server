@@ -79,7 +79,7 @@ To run the Workflow Diagram example server standalone JAR, run this command in y
 
 ```console
     usage: java -jar org.eclipse.glsp.example.workflow-X.X.X-glsp.jar [-a <arg>] [-c <arg>]
-        [-d <arg>] [-f <arg>] [-h] [-j <arg>] [-l <arg>] [-n <arg>] [-p <arg>] [-w]
+        [-d <arg>] [-f <arg>] [-h] [-j <arg>] [-l <arg>] [-p <arg>] [-w]
 
     options:
     -a,--allowedOrigins <arg>  Comma-separated browser origins accepted in addition
@@ -92,7 +92,6 @@ To run the Workflow Diagram example server standalone JAR, run this command in y
     -j,--jettyLogLevel <arg>   Set the log level for the Jetty websocket server.
                                 [default='INFO']
     -l,--logLevel <arg>        Set the log level. [default='INFO']
-    -n,--host <arg>            Set server host name. [default='127.0.0.1']
     -p,--port <arg>            Set server port. [default='0']
     -w,--websocket             Use websocket launcher instead of default launcher.
 ```

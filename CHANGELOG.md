@@ -1,6 +1,6 @@
 # Eclipse GLSP Server Changelog
 
-<!-- changelog-generated-up-to: 324884f49fd4a1766b1427b5f6e53d1f87feee0f -->
+<!-- changelog-generated-up-to: ccbd5230682b5ef08bc12e2c6706545acbdb80a5 -->
 
 ## v2.9.0 - active
 
@@ -8,11 +8,16 @@
 
 - [model] Fix the server's own save triggering the "Source of editor changed" dialog [#306](https://github.com/eclipse-glsp/glsp-server/pull/306)
 - [launch] Only accept JSON-RPC base protocol framing on the socket launcher: connections that do not start with a `Content-` header are closed before an injector is created [#305](https://github.com/eclipse-glsp/glsp-server/pull/305)
+- [model] Show an error status with the failure message when a model fails to load, instead of leaving the loading status in place [#309](https://github.com/eclipse-glsp/glsp-server/pull/309)
+- [utils] Add `HtmlUtil.escapeHtml` to escape untrusted values embedded into markup, such as the `code` of a pre-rendered popup element, and use it for the task properties in the popup of the workflow example [#310](https://github.com/eclipse-glsp/glsp-server/pull/310)
 
 ### Potentially Breaking Changes
 
 - [deps] Update Jetty to 12.1.15 and log4j to 2.26.1, both taken from Orbit, use the r2026-09 target by default and stop shipping `log4j-to-slf4j` and `log4j-1.2-api` in the p2 repository [#307](https://github.com/eclipse-glsp/glsp-server/pull/307)
     - Consumers that relied on `org.apache.logging.log4j.to.slf4j` or `org.apache.logging.log4j.1.2.api` from the GLSP p2 repository have to take them from Orbit
+- [websocket] Only accept WebSocket connections from loopback origins by default and support an optional connection token [#311](https://github.com/eclipse-glsp/glsp-server/pull/311)
+    - Browser clients served from another origin must be allowed via `WebsocketServerLauncher.setAllowedOrigins` or the new `GLSPConfigurator` constructor; the workflow example exposes it as `--allowedOrigins`
+    - If a `ConnectionTokenProvider` is bound or the `GLSP_CONNECTION_TOKEN` environment variable is set, clients have to pass the token as the `token` query parameter of the WebSocket URL
 
 ## [v2.8.0 - 31/08/2026](https://github.com/eclipse-glsp/glsp-server/releases/tag/v2.8.0)
 

@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: GLSP Server Websocket Tests
+Bundle-SymbolicName: org.eclipse.glsp.server.websocket.test
+Bundle-Version: 2.9.0.qualifier
+Fragment-Host: org.eclipse.glsp.server.websocket;bundle-version="2.9.0"
+Automatic-Module-Name: org.eclipse.glsp.server.websocket.test
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-Vendor: Eclipse GLSP
+Import-Package: org.junit.jupiter.api;version="5.0.0",
+ org.junit.jupiter.params;version="5.0.0",
+ org.junit.jupiter.params.provider;version="5.0.0"

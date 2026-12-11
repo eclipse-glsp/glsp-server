@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019-2024 EclipseSource and others.
+ * Copyright (c) 2019-2026 EclipseSource and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -16,6 +16,9 @@
 package org.eclipse.glsp.server.websocket;
 
 import java.net.InetSocketAddress;
+import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -37,6 +40,7 @@ public class WebsocketServerLauncher extends GLSPServerLauncher {
    protected Server server;
    protected final String endpointPath;
    protected final Level websocketLogLevel;
+   protected Set<String> allowedOrigins = Set.of();
 
    public WebsocketServerLauncher(final ServerModule serverModule, final String endpointPath,
       final Module... additionalModules) {
@@ -52,6 +56,23 @@ public class WebsocketServerLauncher extends GLSPServerLauncher {
    }
 
    protected String getStartupCompleteMessage() { return START_UP_COMPLETE_MSG; }
+
+   /**
+    * Sets the origins that may connect in addition to the loopback ones, see
+    * {@link GLSPConfigurator#GLSPConfigurator(java.util.function.Supplier, Collection)}. Call before
+    * {@link #start(String, int)}.
+    *
+    * @throws IllegalArgumentException if an origin is not an <code>http</code> or <code>https</code> origin
+    */
+   public WebsocketServerLauncher setAllowedOrigins(final Collection<String> allowedOrigins) {
+      this.allowedOrigins = allowedOrigins.stream().map(GLSPConfigurator::normalizeOrigin)
+         .collect(Collectors.toUnmodifiableSet());
+      return this;
+   }
+
+   protected GLSPConfigurator createConfigurator() {
+      return new GLSPConfigurator(this::createInjector, allowedOrigins);
+   }
 
    @Override
    @SuppressWarnings("checkstyle:IllegalCatch")
@@ -71,7 +92,7 @@ public class WebsocketServerLauncher extends GLSPServerLauncher {
          JakartaWebSocketServletContainerInitializer.configure(webAppContext, (servletContext, wsContainer) -> {
             ServerEndpointConfig.Builder builder = ServerEndpointConfig.Builder.create(GLSPServerEndpoint.class,
                "/" + endpointPath);
-            builder.configurator(new GLSPConfigurator(this::createInjector));
+            builder.configurator(createConfigurator());
             ServerEndpointConfig endPointConfig = builder.build();
 
             // wsContainer.setDefaultMaxSessionIdleTimeout(-1);

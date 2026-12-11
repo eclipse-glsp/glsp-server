@@ -140,9 +140,9 @@ public class GLSPConfigurator extends Configurator {
    protected boolean isLoopbackOrigin(final String origin) {
       try {
          URI uri = new URI(origin);
-         String scheme = uri.getScheme();
+         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
          String host = uri.getHost();
-         return ("http".equals(scheme) || "https".equals(scheme))
+         return isHttpScheme(scheme)
             && host != null && LOOPBACK_HOSTS.contains(host.toLowerCase(Locale.ROOT));
       } catch (URISyntaxException e) {
          return false;

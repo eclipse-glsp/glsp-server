@@ -78,10 +78,12 @@ To run the Workflow Diagram example server standalone JAR, run this command in y
 #### Usage
 
 ```console
-    usage: java -jar org.eclipse.glsp.example.workflow-X.X.X-glsp.jar [-c <arg>] [-d <arg>]
-        [-f <arg>] [-h] [-j <arg>] [-l <arg>] [-p <arg>] [-w]
+    usage: java -jar org.eclipse.glsp.example.workflow-X.X.X-glsp.jar [-a <arg>] [-c <arg>]
+        [-d <arg>] [-f <arg>] [-h] [-j <arg>] [-l <arg>] [-n <arg>] [-p <arg>] [-w]
 
     options:
+    -a,--allowedOrigins <arg>  Comma-separated browser origins accepted in addition
+                                to loopback origins.
     -c,--consoleLog <arg>      Enable/Disable console logging. [default='true']
     -d,--logDir <arg>          Set the directory for log files (File logging has to be
                                 enabled)
@@ -90,9 +92,12 @@ To run the Workflow Diagram example server standalone JAR, run this command in y
     -j,--jettyLogLevel <arg>   Set the log level for the Jetty websocket server.
                                 [default='INFO']
     -l,--logLevel <arg>        Set the log level. [default='INFO']
+    -n,--host <arg>            Set server host name. [default='127.0.0.1']
     -p,--port <arg>            Set server port. [default='0']
     -w,--websocket             Use websocket launcher instead of default launcher.
 ```
+
+For a browser client served from another origin, pass that origin to the WebSocket launcher, for example `--websocket --allowedOrigins https://diagram.example.com`. Multiple origins can be comma-separated. The optional `GLSP_CONNECTION_TOKEN` environment variable sets a connection token; clients then send it as the `token` query parameter of the WebSocket URL.
 
 Once the server is running, choose a diagram client integration (such as Eclipse Theia, VS Code, Eclipse, or Standalone) below.
 

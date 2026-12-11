@@ -187,7 +187,7 @@ class GLSPServerEndpointTest {
 
    @Test
    void missingOriginConnects() throws Exception {
-      startServer(null);
+      startServer(Optional::empty);
       TestClient client = connect(null, null);
 
       client.send(initializeRequest(1));
@@ -197,14 +197,14 @@ class GLSPServerEndpointTest {
 
    @Test
    void foreignOriginIsRejectedAtHandshake() throws Exception {
-      startServer(null);
+      startServer(Optional::empty);
 
       assertThrows(IOException.class, () -> connect("https://evil.example", null));
    }
 
    @Test
    void opaqueNullOriginIsRejectedAtHandshake() throws Exception {
-      startServer(null);
+      startServer(Optional::empty);
 
       assertThrows(IOException.class, () -> connect("null", null));
    }

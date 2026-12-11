@@ -15,14 +15,19 @@
  ********************************************************************************/
 package org.eclipse.glsp.example.workflow.launch;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 import org.apache.logging.log4j.Level;
 import org.eclipse.glsp.server.launch.DefaultCLIParser;
+import org.eclipse.glsp.server.websocket.GLSPConfigurator;
 
 public class WorkflowCLIParser extends DefaultCLIParser {
    public static final String OPTION_WEBSOCKET = "websocket";
    public static final String OPTION_JETTY_LOG_LEVEL = "jettyLogLevel";
+   public static final String OPTION_ALLOWED_ORIGINS = "allowedOrigins";
 
    public static final class WorkflowOptions {
       public static final Level WEBSOCKET_LOG_LEVEL = Level.INFO;
@@ -40,12 +45,21 @@ public class WorkflowCLIParser extends DefaultCLIParser {
       return Level.toLevel(levelArg, WorkflowOptions.WEBSOCKET_LOG_LEVEL);
    }
 
+   /** Parses comma-separated browser origins for the WebSocket launcher. */
+   public List<String> parseAllowedOrigins() {
+      String value = parseOption(OPTION_ALLOWED_ORIGINS, "");
+      return value.isBlank() ? List.of()
+         : Arrays.stream(value.split(",", -1)).map(GLSPConfigurator::normalizeOrigin).toList();
+   }
+
    public static Options getDefaultOptions() {
       Options options = DefaultCLIParser.getDefaultOptions();
       options.addOption("w", OPTION_WEBSOCKET, false,
          "Use websocket launcher instead of default launcher.");
       options.addOption("j", OPTION_JETTY_LOG_LEVEL, true,
          "Set the log level for the Jetty websocket server. [default='INFO']");
+      options.addOption("a", OPTION_ALLOWED_ORIGINS, true,
+         "Comma-separated browser origins accepted in addition to loopback origins.");
       return options;
    }
 

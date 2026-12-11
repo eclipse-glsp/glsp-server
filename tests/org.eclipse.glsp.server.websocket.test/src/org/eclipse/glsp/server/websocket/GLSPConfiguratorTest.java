@@ -41,6 +41,7 @@ class GLSPConfiguratorTest {
       "https://localhost:8443, true",
       "'http://[::1]:12345', true",
       "http://LOCALHOST:12345, true",
+      "HTTP://LOCALHOST:12345, true",
       "https://example.com, false",
       "http://localhost.example.com, false",
       "http://localhost.example.com:12345, false",

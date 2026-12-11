@@ -1,10 +1,18 @@
 # Eclipse GLSP Server Changelog
 
+<!-- changelog-generated-up-to: 324884f49fd4a1766b1427b5f6e53d1f87feee0f -->
+
 ## v2.9.0 - active
 
 ### Changes
 
+- [model] Fix the server's own save triggering the "Source of editor changed" dialog [#306](https://github.com/eclipse-glsp/glsp-server/pull/306)
+- [launch] Only accept JSON-RPC base protocol framing on the socket launcher: connections that do not start with a `Content-` header are closed before an injector is created [#305](https://github.com/eclipse-glsp/glsp-server/pull/305)
+
 ### Potentially Breaking Changes
+
+- [deps] Update Jetty to 12.1.15 and log4j to 2.26.1, both taken from Orbit, use the r2026-09 target by default and stop shipping `log4j-to-slf4j` and `log4j-1.2-api` in the p2 repository [#307](https://github.com/eclipse-glsp/glsp-server/pull/307)
+    - Consumers that relied on `org.apache.logging.log4j.to.slf4j` or `org.apache.logging.log4j.1.2.api` from the GLSP p2 repository have to take them from Orbit
 
 ## [v2.8.0 - 31/08/2026](https://github.com/eclipse-glsp/glsp-server/releases/tag/v2.8.0)
 

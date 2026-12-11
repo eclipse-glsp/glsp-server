@@ -5,14 +5,23 @@ on:
   push:
     # final releases only; snapshots, release candidates and javax tags (v<version>.javax) never start a run
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Signed release tag whose p2 site is already published'
+        required: true
+        type: string
 
 concurrency:
   # a half-finished upload to download.eclipse.org or Central must never be cancelled
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   check:
@@ -22,37 +31,55 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: github.repository == 'eclipse-glsp/glsp-server'
+    if: github.repository == 'eclipse-glsp/glsp-server' && (github.event_name == 'push' || github.ref_name == github.event.repository.default_branch)
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-      - name: Check that the tag matches the project version
-        run: |
-          grep -m1 '<version>' pom.xml | grep -qF "<version>${GITHUB_REF_NAME#v}</version>" \
-            || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in pom.xml"; exit 1; }
       - name: Check that the tag is signed
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-        # a lightweight tag has no tag object and therefore no signature
         run: |
-          TAG_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq 'select(.object.type == "tag") | .object.sha')
-          if [[ -z "$TAG_SHA" || $(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_SHA" --jq .verification.verified) != "true" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME is not a signed tag verified by GitHub"
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+            || { echo "::error::Expected a release tag like v2.9.0"; exit 1; }
+          TAG_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq 'select(.object.type == "tag") | .object.sha')
+          [[ -n "$TAG_SHA" ]] || { echo "::error::Release tag is not an annotated tag"; exit 1; }
+          RELEASE_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_SHA" --jq 'select(.verification.verified and .object.type == "commit") | .object.sha')
+          [[ -n "$RELEASE_SHA" ]] \
+            || { echo "::error::Release tag must be verified by GitHub and point to a commit"; exit 1; }
+          if [[ "$GITHUB_EVENT_NAME" == push && "$RELEASE_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::Release tag no longer points to the commit that triggered this run"
             exit 1
           fi
+          echo "sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ steps.tag.outputs.sha }}
+      - name: Check that the tag matches the project version
+        run: |
+          grep -m1 '<version>' pom.xml | grep -qF "<version>${RELEASE_TAG#v}</version>" \
+            || { echo "::error::Tag $RELEASE_TAG does not match the version in pom.xml"; exit 1; }
       - name: Check that CI passed on the tagged commit
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ steps.tag.outputs.sha }}
         run: |
-          CI=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --event push --json conclusion --jq '.[0].conclusion')
-          [[ "$CI" == "success" ]] || { echo "::error::ci.yml has not passed on $GITHUB_SHA. Re-run this job once it has."; exit 1; }
+          CI=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$RELEASE_SHA" --event push --json conclusion --jq '.[0].conclusion')
+          [[ "$CI" == "success" ]] || { echo "::error::ci.yml has not passed on $RELEASE_SHA. Re-run this job once it has."; exit 1; }
+      - name: Check that p2 is already published before retrying Maven Central
+        if: github.event_name == 'workflow_dispatch'
+        run: curl --fail --silent --show-error --location --output /dev/null "https://download.eclipse.org/glsp/server/p2/releases/${RELEASE_TAG#v}/p2.index"
 
   p2:
     name: Publish P2 release update site
     needs: check
+    if: github.event_name == 'push'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ needs.check.outputs.sha }}
       - name: Set up JDK
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with:
@@ -87,13 +114,16 @@ jobs:
 
   m2:
     name: Deploy release to Maven Central
-    # Central is irreversible, so it runs only once the p2 upload has succeeded
+    # Publish to Central only after this run uploaded p2 or a retry confirmed it is already live.
     needs: [check, p2]
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.p2.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.p2.result == 'skipped')) }}
     # room for the build plus the plugin's own 30 minute waitUntil=published limit; a re-run after Central accepted the bundle fails
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ needs.check.outputs.sha }}
       # generates the settings.xml for the 'central' server and imports the signing key
       - name: Set up JDK & Maven Central credentials
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
@@ -115,4 +145,4 @@ jobs:
         run: |
           mvn clean deploy -Pm2 -Pm2-release -Pfatjar -B \
             -Dgpg.keyname="${{ secrets.GPG_KEY_ID }}" \
-            -pl '!tests,!tests/org.eclipse.glsp.server.test,!tests/org.eclipse.glsp.graph.test'
+            -pl '!tests,!tests/org.eclipse.glsp.server.test,!tests/org.eclipse.glsp.graph.test,!tests/org.eclipse.glsp.server.websocket.test'

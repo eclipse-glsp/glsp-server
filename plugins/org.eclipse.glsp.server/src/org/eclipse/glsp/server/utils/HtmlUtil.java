@@ -24,10 +24,13 @@ public final class HtmlUtil {
     * Use it whenever untrusted values, such as model data or user input, are embedded into markup strings like the
     * code of a {@link org.eclipse.glsp.graph.GPreRenderedElement}.
     *
-    * @param text The text to escape.
-    * @return The escaped text.
+    * @param text The text to escape, or {@code null} for empty text.
+    * @return The escaped text, or an empty string if {@code text} is {@code null}.
     */
    public static String escapeHtml(final String text) {
+      if (text == null) {
+         return "";
+      }
       StringBuilder escaped = new StringBuilder(text.length());
       for (char character : text.toCharArray()) {
          switch (character) {

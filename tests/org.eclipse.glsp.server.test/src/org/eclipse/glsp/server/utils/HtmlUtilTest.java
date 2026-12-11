@@ -31,4 +31,9 @@ public class HtmlUtilTest {
    void leavesPlainTextUnchanged() {
       assertEquals("Automated task 1", HtmlUtil.escapeHtml("Automated task 1"));
    }
+
+   @Test
+   void rendersNullAsEmptyText() {
+      assertEquals("", HtmlUtil.escapeHtml(null));
+   }
 }

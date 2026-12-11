@@ -41,7 +41,7 @@ public class WorkflowPopupFactory implements PopupModelFactory {
 
    // Task properties come from the diagram file, so escape them before they become popup HTML.
    private static String text(final Object value) {
-      return HtmlUtil.escapeHtml(String.valueOf(value));
+      return HtmlUtil.escapeHtml(value == null ? null : value.toString());
    }
 
    private static final String NL = "<br/>";

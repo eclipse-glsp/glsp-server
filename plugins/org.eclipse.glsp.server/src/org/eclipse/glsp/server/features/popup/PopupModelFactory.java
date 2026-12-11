@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019-2021 EclipseSource and others.
+ * Copyright (c) 2019-2026 EclipseSource and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -25,7 +25,9 @@ import org.eclipse.glsp.graph.GPreRenderedElement;
  * A PopupModelFactory creates a popup model for the given element.
  * A popup model is a {@link GHtmlRoot} that is self contained and not part of the diagram model.
  * In contrast to diagram elements popup models typically don't contain dynamically rendered {@link GModelElement}s and
- * use{@link GPreRenderedElement}s that contain server-side computed html or svg code instead.
+ * use {@link GPreRenderedElement}s that contain server-side computed html or svg code instead.
+ * The client renders that code as markup, so escape model data embedded into it with
+ * {@link org.eclipse.glsp.server.utils.HtmlUtil#escapeHtml(String)}.
  */
 public interface PopupModelFactory {
 

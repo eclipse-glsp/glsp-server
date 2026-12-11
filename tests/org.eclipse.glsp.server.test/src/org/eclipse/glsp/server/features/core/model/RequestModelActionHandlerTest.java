@@ -19,30 +19,59 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-import org.eclipse.glsp.server.actions.Action;
-import org.eclipse.glsp.server.actions.ActionDispatcher;
+import org.eclipse.glsp.server.actions.RecordingActionDispatcher;
 import org.eclipse.glsp.server.actions.SaveModelAction;
 import org.eclipse.glsp.server.actions.StatusAction;
-import org.eclipse.glsp.server.disposable.Disposable;
 import org.eclipse.glsp.server.features.progress.ProgressMonitor;
 import org.eclipse.glsp.server.model.DefaultGModelState;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class RequestModelActionHandlerTest {
 
+   private final RuntimeException loadError = new IllegalStateException("load failed");
+   private RecordingActionDispatcher dispatcher;
+   private int progressEnded;
+
+   @BeforeEach
+   void setUp() {
+      dispatcher = new RecordingActionDispatcher();
+      progressEnded = 0;
+   }
+
    @Test
    void replacesLoadingStatusWithErrorStatusWhenLoadingFails() {
-      RuntimeException loadError = new IllegalStateException("load failed");
-      RecordingActionDispatcher dispatcher = new RecordingActionDispatcher();
-      int[] progressEnded = { 0 };
+      RequestModelActionHandler handler = setUpFailingHandler(new RequestModelActionHandler());
 
-      RequestModelActionHandler handler = new RequestModelActionHandler();
+      RuntimeException thrown = assertThrows(RuntimeException.class,
+         () -> handler.executeAction(new RequestModelAction()));
+
+      assertSame(loadError, thrown);
+      assertEquals(List.of("INFO: Model loading in progress", "ERROR: Failed to load the model: load failed"),
+         dispatchedStatuses());
+      assertEquals(1, progressEnded);
+   }
+
+   @Test
+   void rethrowsWhenErrorHookIsOverridden() {
+      RequestModelActionHandler handler = setUpFailingHandler(new RequestModelActionHandler() {
+         @Override
+         protected void handleModelLoadingError(final RuntimeException error, final ProgressMonitor monitor) {}
+      });
+
+      RuntimeException thrown = assertThrows(RuntimeException.class,
+         () -> handler.executeAction(new RequestModelAction()));
+
+      assertSame(loadError, thrown);
+      assertEquals(List.of("INFO: Model loading in progress"), dispatchedStatuses());
+      assertEquals(0, progressEnded);
+   }
+
+   private RequestModelActionHandler setUpFailingHandler(final RequestModelActionHandler handler) {
       handler.modelState = new DefaultGModelState();
       handler.actionDispatcher = dispatcher;
       handler.sourceModelWatcher = Optional.empty();
@@ -61,34 +90,17 @@ public class RequestModelActionHandlerTest {
 
          @Override
          public void end() {
-            progressEnded[0]++;
+            progressEnded++;
          }
       };
+      return handler;
+   }
 
-      RuntimeException thrown = assertThrows(RuntimeException.class,
-         () -> handler.executeAction(new RequestModelAction()));
-
-      assertSame(loadError, thrown);
-      List<String> statuses = dispatcher.dispatched.stream()
+   private List<String> dispatchedStatuses() {
+      return dispatcher.getDispatchedActions().stream()
          .filter(StatusAction.class::isInstance)
          .map(StatusAction.class::cast)
          .map(status -> status.getSeverity() + ": " + status.getMessage())
          .collect(Collectors.toList());
-      assertEquals(List.of("INFO: Model loading in progress", "ERROR: Failed to load the model: load failed"),
-         statuses);
-      assertEquals(1, progressEnded[0]);
-   }
-
-   static class RecordingActionDispatcher extends Disposable implements ActionDispatcher {
-      private final List<Action> dispatched = new ArrayList<>();
-
-      @Override
-      public CompletableFuture<Void> dispatch(final Action action) {
-         dispatched.add(action);
-         return CompletableFuture.completedFuture(null);
-      }
-
-      @Override
-      public void dispatchAfterNextUpdate(final Action... actions) {}
    }
 }

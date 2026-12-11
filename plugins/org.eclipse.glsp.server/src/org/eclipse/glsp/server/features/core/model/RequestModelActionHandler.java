@@ -78,6 +78,7 @@ public class RequestModelActionHandler extends AbstractActionHandler<RequestMode
          }
       } catch (RuntimeException error) {
          handleModelLoadingError(error, monitor);
+         throw error;
       }
       notifyFinishedLoading(monitor);
 
@@ -111,14 +112,14 @@ public class RequestModelActionHandler extends AbstractActionHandler<RequestMode
    }
 
    /**
-    * Replaces the loading status with an error status, ends the progress and rethrows the error. The client only logs
-    * the rejection of the {@link RequestModelAction}, so the loading status would otherwise stay.
+    * Reports a failed source model load by replacing the loading status with an error status and ending the progress.
+    * The client only logs the rejection of the {@link RequestModelAction}, so the loading status would otherwise stay.
+    * {@link #executeAction(RequestModelAction)} rethrows the error afterwards.
     */
    protected void handleModelLoadingError(final RuntimeException error, final ProgressMonitor monitor) {
       String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
       actionDispatcher.dispatch(StatusActionUtil.error("Failed to load the model: " + reason));
       monitor.end();
-      throw error;
    }
 
 }

@@ -2,7 +2,7 @@
 
 <!-- changelog-generated-up-to: ccbd5230682b5ef08bc12e2c6706545acbdb80a5 -->
 
-## v2.9.0 - active
+## [v2.9.0 - 11/12/2026](https://github.com/eclipse-glsp/glsp-server/releases/tag/v2.9.0)
 
 ### Changes
 

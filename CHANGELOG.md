@@ -1,6 +1,6 @@
 # Eclipse GLSP Server Changelog
 
-## v2.9.0.javax - active
+## [v2.9.0.javax - 14/12/2026](https://github.com/eclipse-glsp/glsp-server/releases/tag/v2.9.0.javax)
 
 ### Changes
 

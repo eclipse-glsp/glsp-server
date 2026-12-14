@@ -2,11 +2,11 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: GLSP Layout
 Bundle-SymbolicName: org.eclipse.glsp.layout
-Bundle-Version: 2.8.0.javax
+Bundle-Version: 2.9.0.javax
 Bundle-Vendor: EclispeSource
 Automatic-Module-Name: org.eclipse.glsp.layout
 Bundle-RequiredExecutionEnvironment: JavaSE-17
-Require-Bundle: org.eclipse.glsp.server;bundle-version="[2.0.0,3.0.0)",
+Require-Bundle: org.eclipse.glsp.server;bundle-version="[2.9.0.javax,3.0.0)",
  org.eclipse.elk.core;bundle-version="0.8.1",
  org.eclipse.elk.graph;bundle-version="0.8.1"
 Export-Package: org.eclipse.glsp.layout

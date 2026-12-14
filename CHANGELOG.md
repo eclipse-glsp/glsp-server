@@ -1,5 +1,21 @@
 # Eclipse GLSP Server Changelog
 
+## v2.9.0.javax - active
+
+### Changes
+
+- [model] Fix the server's own save triggering the "Source of editor changed" dialog [#306](https://github.com/eclipse-glsp/glsp-server/pull/306)
+- [launch] Only accept JSON-RPC base protocol framing on the socket launcher: connections that do not start with a `Content-` header are closed before an injector is created [#305](https://github.com/eclipse-glsp/glsp-server/pull/305)
+- [model] Show an error status with the failure message when a model fails to load, instead of leaving the loading status in place [#309](https://github.com/eclipse-glsp/glsp-server/pull/309)
+- [utils] Add `HtmlUtil.escapeHtml` to escape untrusted values embedded into markup, such as the `code` of a pre-rendered popup element, and use it for the task properties in the popup of the workflow example [#310](https://github.com/eclipse-glsp/glsp-server/pull/310)
+
+### Potentially Breaking Changes
+
+- [websocket] Apply the loopback origin default and optional connection token to the Jetty 10 WebSocket launcher [#311](https://github.com/eclipse-glsp/glsp-server/pull/311)
+    - Browser clients served from another origin must be allowed via `WebsocketServerLauncher.setAllowedOrigins` or the new `GLSPConfigurator` constructor; the workflow example exposes it as `--allowedOrigins`
+    - If a `ConnectionTokenProvider` is bound or the `GLSP_CONNECTION_TOKEN` environment variable is set, clients have to pass the token as the `token` query parameter of the WebSocket URL
+- [deps] Require GLSP Java bundles at `2.9.0.javax` or later within their existing version ranges.
+
 ## [v2.8.0.javax - 31/08/2026](https://github.com/eclipse-glsp/glsp-server/releases/tag/v2.8.0.javax)
 
 ### Changes

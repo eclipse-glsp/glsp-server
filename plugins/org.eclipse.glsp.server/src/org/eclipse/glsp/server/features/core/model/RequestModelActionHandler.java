@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2019-2023 EclipseSource and others.
+ * Copyright (c) 2019-2026 EclipseSource and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -63,16 +63,22 @@ public class RequestModelActionHandler extends AbstractActionHandler<RequestMode
    protected GModelState modelState;
 
    @Override
+   @SuppressWarnings("checkstyle:IllegalCatch")
    public List<Action> executeAction(final RequestModelAction action) {
       modelState.setClientOptions(action.getOptions());
 
       boolean isReconnecting = ClientOptionsUtil.isReconnecting(action.getOptions());
 
       ProgressMonitor monitor = notifyStartLoading();
-      if (isReconnecting) {
-         handleReconnect(action);
-      } else {
-         sourceModelStorage.loadSourceModel(action);
+      try {
+         if (isReconnecting) {
+            handleReconnect(action);
+         } else {
+            sourceModelStorage.loadSourceModel(action);
+         }
+      } catch (RuntimeException error) {
+         handleModelLoadingError(error, monitor);
+         throw error;
       }
       notifyFinishedLoading(monitor);
 
@@ -102,6 +108,17 @@ public class RequestModelActionHandler extends AbstractActionHandler<RequestMode
 
    protected void notifyFinishedLoading(final ProgressMonitor monitor) {
       actionDispatcher.dispatch(StatusActionUtil.clear());
+      monitor.end();
+   }
+
+   /**
+    * Reports a failed source model load by replacing the loading status with an error status and ending the progress.
+    * The client only logs the rejection of the {@link RequestModelAction}, so the loading status would otherwise stay.
+    * {@link #executeAction(RequestModelAction)} rethrows the error afterwards.
+    */
+   protected void handleModelLoadingError(final RuntimeException error, final ProgressMonitor monitor) {
+      String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
+      actionDispatcher.dispatch(StatusActionUtil.error("Failed to load the model: " + reason));
       monitor.end();
    }
 

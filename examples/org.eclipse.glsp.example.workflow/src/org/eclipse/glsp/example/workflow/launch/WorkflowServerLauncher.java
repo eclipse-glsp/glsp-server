@@ -42,11 +42,12 @@ public final class WorkflowServerLauncher {
 
          GLSPServerLauncher launcher = parser.isWebsocket()
             ? new WebsocketServerLauncher(workflowServerModule, "/workflow", parser.parseWebsocketLogLevel())
+               .setAllowedOrigins(parser.parseAllowedOrigins())
             : new SocketGLSPServerLauncher(workflowServerModule);
 
          launcher.start(host, port, parser);
 
-      } catch (ParseException ex) {
+      } catch (ParseException | IllegalArgumentException ex) {
          ex.printStackTrace();
          System.out.println();
          LaunchUtil.printHelp(processName, WorkflowCLIParser.getDefaultOptions());

@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2020-2023 EclipseSource and others.
+ * Copyright (c) 2020-2026 EclipseSource and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -23,19 +23,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.eclipse.glsp.server.actions.Action;
-import org.eclipse.glsp.server.actions.ActionDispatcher;
-import org.eclipse.glsp.server.disposable.Disposable;
+import org.eclipse.glsp.server.actions.RecordingActionDispatcher;
 import org.eclipse.glsp.server.model.DefaultGModelState;
 import org.eclipse.glsp.server.model.GModelState;
 import org.eclipse.glsp.server.protocol.InitializeClientSessionParameters;
@@ -145,14 +141,33 @@ class FileWatcherTest {
       assertNotifications(1);
    }
 
+   @Test
+   void changingWatchedFileBetweenPauseAndImmediateContinueDoesntNotifyClient()
+      throws IOException, InterruptedException {
+      final File file = createFile("test.txt");
+      final GModelState modelState = modelState("1", fileUri(file));
+
+      final FileWatcher fileWatcher = new FileWatcher(sessionManager, actionDispatcher, modelState);
+      fileWatcher.setDebounceDelay(0);
+      fileWatcher.startWatching();
+      sleep();
+      fileWatcher.pauseWatching();
+      changeFile(file);
+      fileWatcher.continueWatching();
+      sleep();
+      fileWatcher.stopWatching();
+
+      assertNoNotification();
+   }
+
    private void assertNoNotification() {
-      assertEquals(0, actionDispatcher.dispatchedActions.size());
+      assertEquals(0, actionDispatcher.getDispatchedActions().size());
    }
 
    private void assertNotifications(final int expectedNumberOfNotifications) throws InterruptedException {
-      assertEquals(expectedNumberOfNotifications, actionDispatcher.dispatchedActions.size());
+      assertEquals(expectedNumberOfNotifications, actionDispatcher.getDispatchedActions().size());
       for (int i = 0; i < expectedNumberOfNotifications; i++) {
-         assertTrue(actionDispatcher.dispatchedActions.get(i) instanceof SourceModelChangedAction);
+         assertTrue(actionDispatcher.getDispatchedActions().get(i) instanceof SourceModelChangedAction);
       }
    }
 
@@ -191,20 +206,6 @@ class FileWatcherTest {
    private void sleep()
       throws InterruptedException {
       TimeUnit.MILLISECONDS.sleep(300);
-   }
-
-   @SuppressWarnings("checkstyle:VisibilityModifier")
-   class RecordingActionDispatcher extends Disposable implements ActionDispatcher {
-      List<Action> dispatchedActions = new ArrayList<>();
-
-      @Override
-      public CompletableFuture<Void> dispatch(final Action action) {
-         dispatchedActions.add(action);
-         return CompletableFuture.completedFuture(null);
-      }
-
-      @Override
-      public void dispatchAfterNextUpdate(final Action... actions) {}
    }
 
    class MockClientSessionManager implements ClientSessionManager {

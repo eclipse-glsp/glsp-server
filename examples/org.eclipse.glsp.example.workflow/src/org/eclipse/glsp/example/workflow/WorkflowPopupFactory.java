@@ -1,5 +1,5 @@
 /********************************************************************************
- * Copyright (c) 2019-2021 EclipseSource and others.
+ * Copyright (c) 2019-2026 EclipseSource and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -26,16 +26,22 @@ import org.eclipse.glsp.graph.builder.impl.GHtmlRootBuilder;
 import org.eclipse.glsp.graph.builder.impl.GPreRenderedElementBuilder;
 import org.eclipse.glsp.server.features.popup.PopupModelFactory;
 import org.eclipse.glsp.server.features.popup.RequestPopupModelAction;
+import org.eclipse.glsp.server.utils.HtmlUtil;
 
 public class WorkflowPopupFactory implements PopupModelFactory {
 
    private String generateTitle(final TaskNode task) {
-      return task.getName();
+      return text(task.getName());
    }
 
    private String generateBody(final TaskNode task) {
-      return String.format(NL + "Type: %s" + NL + "Duration: %s" + NL + " Reference: %s" + NL, task.getTaskType(),
-         task.getDuration(), task.getReference());
+      return String.format(NL + "Type: %s" + NL + "Duration: %s" + NL + " Reference: %s" + NL, text(task.getTaskType()),
+         text(task.getDuration()), text(task.getReference()));
+   }
+
+   // Task properties come from the diagram file, so escape them before they become popup HTML.
+   private static String text(final Object value) {
+      return HtmlUtil.escapeHtml(String.valueOf(value));
    }
 
    private static final String NL = "<br/>";
